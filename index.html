@@ -1,0 +1,258 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f8eef0">
+<title>Ms Little Sunshine</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main class="page">
+    <div class="eyebrow" id="today"></div>
+    <div class="flower">🌷</div>
+    <h1>Hello Cinta</h1>
+    <p class="intro">A gentle pause in the middle of everything.<br>Just for you. ♡</p>
+    <button class="open-button" id="openPopup">Take a little moment ♡</button>
+    <div class="tiny-note">No pressure. No judgement. Just you.</div>
+</main>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+<section class="popup">
+
+    <button class="close" id="closePopup" aria-label="Close">×</button>
+    <div class="flower">✿</div>
+
+    <div class="progress">
+        <span class="dot on"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+    </div>
+
+    <div class="step active" id="step1">
+        <div class="eyebrow">A LITTLE CHECK-IN</div>
+        <h2 id="welcomeTitle">How are you feeling today?</h2>
+        <p class="sub">You don't have to feel a certain way here. Just choose what feels closest.</p>
+
+        <div class="moods">
+            <button class="mood" data-mood="happy"><span>🥰</span><small>Happy</small></button>
+            <button class="mood" data-mood="okay"><span>🙂</span><small>Okay</small></button>
+            <button class="mood" data-mood="sad"><span>🥺</span><small>A little sad</small></button>
+            <button class="mood" data-mood="low"><span>😞</span><small>Not great</small></button>
+            <button class="mood" data-mood="overwhelmed"><span>😵‍💫</span><small>Overwhelmed</small></button>
+            <button class="mood" data-mood="unsure"><span>😶</span><small>Not sure</small></button>
+        </div>
+
+        <div class="footer">Every feeling is welcome. ♡</div>
+    </div>
+
+    <div class="step" id="step2">
+        <div class="eyebrow">A MOMENT FOR YOURSELF</div>
+        <h2 id="responseTitle"></h2>
+        <div class="message" id="comfortMessage"></div>
+        <div class="prompt-label">A gentle question</div>
+        <p class="prompt" id="reflectionPrompt"></p>
+
+        <textarea id="reflection" placeholder="You can write a little, or just think about it..."></textarea>
+
+        <div class="actions">
+            <button class="secondary" id="backToMood">Go back</button>
+            <button class="primary" id="toQuote">Continue ♡</button>
+        </div>
+
+        <div class="footer">Your answer is not saved or sent anywhere.</div>
+    </div>
+
+    <div class="step" id="step3">
+        <div class="eyebrow">ONE LAST LITTLE THING</div>
+        <h2>A reminder for you.</h2>
+        <p class="sub">Whenever you're ready, there's a little something waiting.</p>
+
+        <div class="quote-card">
+            <div>
+                <div class="quote-text hidden-quote" id="quoteText"></div>
+                <div class="quote-by hidden-quote" id="quoteBy">TODAY'S LITTLE REMINDER ♡</div>
+                <div id="quotePlaceholder" style="color:#a98c99;font-size:15px">
+                    A little kindness is waiting...
+                </div>
+            </div>
+        </div>
+
+        <button class="primary" id="revealQuote">Reveal today's quote ✨</button>
+
+        <div class="actions">
+            <button class="secondary" id="restart">Start again</button>
+            <button class="secondary" id="done">Close</button>
+        </div>
+
+        <div class="footer">Take what you need from today. Leave the rest. ♡</div>
+    </div>
+
+</section>
+</div>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+const today = new Date();
+
+$('today').textContent = today.toLocaleDateString(undefined, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric'
+});
+
+const dailyPrompts = {
+
+    happy: {
+        title: "I'm glad there's a little light today.",
+        message: "Let yourself enjoy the good moments without feeling like they have to last forever. You deserve to feel happy, too.",
+        prompt: "What's one little thing that made you smile today?"
+    },
+
+    okay: {
+        title: "Okay is a perfectly okay place to be.",
+        message: "Not every day has to be extraordinary. Sometimes a quiet, ordinary day is exactly what you need.",
+        prompt: "What's one thing that could make the rest of today a little nicer?"
+    },
+
+    sad: {
+        title: "It's okay to have softer, heavier days.",
+        message: "You don't have to rush yourself out of this feeling. Be gentle with yourself, the way you would be with someone you love.",
+        prompt: "If you could tell someone exactly how you feel, what would you say?"
+    },
+
+    low: {
+        title: "You don't have to pretend you're okay.",
+        message: "A difficult day doesn't make you difficult to love. Take things one small moment at a time. You don't need to solve everything right now.",
+        prompt: "What feels heaviest on your mind right now?"
+    },
+
+    overwhelmed: {
+        title: "Let's make today a little smaller.",
+        message: "Take a slow breath. You only need to focus on the next little step, not everything all at once. It's okay to pause.",
+        prompt: "What's one thing you can give yourself permission not to worry about right now?"
+    },
+
+    unsure: {
+        title: "You don't need to have the words for it.",
+        message: "Sometimes feelings are messy, mixed, or hard to name. That's alright. You can simply be where you are.",
+        prompt: "What has your mind been returning to lately?"
+    }
+
+};
+
+const quotes = [
+    "After a storm is always a rainbow.",
+    "U ain't ballin if u have no haters.",
+    "The river still flowed with rocks in its way."
+];
+
+const todayStart = Date.UTC(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate()
+);
+
+const firstQuoteDay = Date.UTC(2026, 11, 15);
+
+const daysSinceStart = Math.floor(
+    (todayStart - firstQuoteDay) / 86400000
+);
+
+const quoteIndex =
+    ((daysSinceStart % quotes.length) + quotes.length) % quotes.length;
+
+function showStep(number) {
+    document.querySelectorAll('.step').forEach((el, i) => {
+        el.classList.toggle('active', i === number - 1);
+    });
+
+    document.querySelectorAll('.dot').forEach((el, i) => {
+        el.classList.toggle('on', i < number);
+    });
+}
+
+function openPopup() {
+    $('overlay').classList.add('show');
+    showStep(1);
+}
+
+function closePopup() {
+    $('overlay').classList.remove('show');
+}
+
+$('openPopup').addEventListener('click', openPopup);
+$('closePopup').addEventListener('click', closePopup);
+$('done').addEventListener('click', closePopup);
+
+$('overlay').addEventListener('click', e => {
+    if (e.target === $('overlay')) closePopup();
+});
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closePopup();
+});
+
+document.querySelectorAll('.mood').forEach(button => {
+    button.addEventListener('click', () => {
+
+        document.querySelectorAll('.mood').forEach(b => {
+            b.classList.toggle('selected', b === button);
+        });
+
+        const data = dailyPrompts[button.dataset.mood];
+
+        $('responseTitle').textContent = data.title;
+        $('comfortMessage').textContent = data.message;
+        $('reflectionPrompt').textContent = data.prompt;
+
+        showStep(2);
+    });
+});
+
+$('backToMood').onclick = () => showStep(1);
+$('toQuote').onclick = () => showStep(3);
+
+$('revealQuote').onclick = () => {
+
+    $('quoteText').textContent = "“" + quotes[quoteIndex] + "”";
+
+    $('quoteText').classList.add('revealed');
+    $('quoteBy').classList.add('revealed');
+
+    $('quotePlaceholder').style.display = 'none';
+
+    $('revealQuote').textContent = "A little reminder, just for you ♡";
+    $('revealQuote').disabled = true;
+    $('revealQuote').style.opacity = '.8';
+
+};
+
+$('restart').onclick = () => {
+
+    $('reflection').value = '';
+
+    document.querySelectorAll('.mood').forEach(b => {
+        b.classList.remove('selected');
+    });
+
+    $('quoteText').classList.remove('revealed');
+    $('quoteBy').classList.remove('revealed');
+
+    $('quotePlaceholder').style.display = 'block';
+
+    $('revealQuote').disabled = false;
+    $('revealQuote').style.opacity = '1';
+    $('revealQuote').textContent = "Reveal today's quote ✨";
+
+    showStep(1);
+
+};
+
+</script>
+</body>
+</html>
